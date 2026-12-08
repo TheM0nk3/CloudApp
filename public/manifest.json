@@ -1,0 +1,19 @@
+{
+  "name": "VaultDAV",
+  "short_name": "VaultDAV",
+  "description": "A private file manager for a Nextcloud drive.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070509",
+  "theme_color": "#070509",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
