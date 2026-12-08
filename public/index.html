@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070509" />
+    <meta name="description" content="VaultDAV - a private file manager for your Nextcloud drive." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="VaultDAV" />
+    <title>VaultDAV</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a78bfa" />
+          <stop offset="100%" stop-color="#6d28d9" />
+        </linearGradient>
+      </defs>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.6 0 1.2.24 1.65.68L11.6 7H18.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12A1.5 1.5 0 0 1 16.5 22h-10A1.5 1.5 0 0 1 5 20.5v-15A1.5 1.5 0 0 1 6 3.5Z" /><path d="M13 3.8V9h5" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="m4.5 17 4.6-4.4a1.6 1.6 0 0 1 2.2 0L19 19" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16.5V4.5" /><path d="m7.5 9 4.5-4.5L16.5 9" /><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15" /></symbol>
+      <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.6 0 1.2.24 1.65.68L11.6 7H18.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /><path d="M12 10.5v5M9.5 13h5" /></symbol>
+      <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12A1.5 1.5 0 0 1 16.5 22h-10A1.5 1.5 0 0 1 5 20.5v-15A1.5 1.5 0 0 1 6 3.5Z" /><path d="M13 3.8V9h5" /><path d="M9.5 15.5h5M12 13v5" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5V16" /><path d="m7.5 11.5 4.5 4.5 4.5-4.5" /><path d="M4.5 17v2A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-2" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15" /><path d="M9.5 7V4.8h5V7" /><path d="M6.5 7l.9 12.1A1.6 1.6 0 0 0 9 20.6h6a1.6 1.6 0 0 0 1.6-1.5L17.5 7" /><path d="M10.5 11v5.5M13.5 11v5.5" /></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4.5 19.5 4.4-1 9.6-9.6a2 2 0 0 0 0-2.8l-1.1-1.1a2 2 0 0 0-2.8 0L5 14.6z" /><path d="m14 6.5 3.5 3.5" /></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.6 0 1.2.24 1.65.68L11.6 7H18.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z" /><path d="M9 12.5h6M13 10l2.5 2.5L13 15" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" /><rect x="13" y="4" width="7" height="7" rx="1.6" /><rect x="4" y="13" width="7" height="7" rx="1.6" /><rect x="13" y="13" width="7" height="7" rx="1.6" /></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4.5v15M7 4.5 4 8M7 4.5 10 8" /><path d="M14 6h6M14 12h5M14 18h4" /></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4.5H6.5A2 2 0 0 0 4.5 6.5v11a2 2 0 0 0 2 2H14" /><path d="M17 8.5 20.5 12 17 15.5" /><path d="M20 12h-8" /></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" /></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4.5h10l4.5 4.5v10A1.5 1.5 0 0 1 18 20.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5Z" /><path d="M8 4.5v5h6.5" /><rect x="8" y="13" width="8" height="5.5" rx="1" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5h9.5a3.5 3.5 0 0 0 .5-6.97A5 5 0 0 0 7.6 10 4.25 4.25 0 0 0 7 18.5Z" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 6.2 6.6L4.5 8.3" /><path d="M4.5 4.5v4h4" /><path d="M4 12.5a8 8 0 0 0 13.8 4.9l1.7-1.7" /><path d="M19.5 19.5v-4h-4" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 6.5" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.5 21 19H3z" /><path d="M12 10v4M12 16.8v.2" /></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5" /><path d="m6 11 6-6 6 6" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4.5 13.5 7 5.5h10l2.5 8v4a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" /><path d="M4.5 13.5h4l1 2h5l1-2h4" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v6c0 4.4-3 7.4-7 8.5-4-1.1-7-4.1-7-8.5V6z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></symbol>
+    </svg>
+
+    <!-- ------------------------------------------------------------- login -->
+    <section id="login-view" class="login" hidden>
+      <div class="login-glow" aria-hidden="true"></div>
+      <form id="login-form" class="login-card" autocomplete="on" novalidate>
+        <div class="brand brand--lg">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield" /></svg>
+          </span>
+          <div>
+            <h1>VaultDAV</h1>
+            <p class="brand-sub">Your private drive</p>
+          </div>
+        </div>
+
+        <p class="login-lead">Sign in with your Nextcloud account to open your files.</p>
+
+        <div class="field">
+          <label for="login-server">Server</label>
+          <div id="server-locked" class="locked-server" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock" /></svg>
+            <span id="server-label">—</span>
+          </div>
+          <input id="login-server" name="server" type="url" inputmode="url" placeholder="https://cloud.example.com" autocomplete="url" hidden />
+        </div>
+
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" spellcheck="false" required />
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+            <button type="button" class="ghost-icon" id="toggle-password" aria-label="Show password">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lock" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">
+          <span>Unlock drive</span>
+        </button>
+
+        <p class="login-foot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield" /></svg>
+          Credentials are held on this server only, never in the browser.
+        </p>
+      </form>
+    </section>
+
+    <!-- --------------------------------------------------------------- app -->
+    <div id="app-view" class="app" hidden>
+      <div class="scrim" id="scrim" hidden></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield" /></svg>
+          </span>
+          <div>
+            <h1>VaultDAV</h1>
+            <p class="brand-sub">Private drive</p>
+          </div>
+          <button class="ghost-icon sidebar-close" id="sidebar-close" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-actions">
+          <button class="btn btn-primary btn-block" id="btn-upload">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload" /></svg>
+            <span>Upload files</span>
+          </button>
+          <div class="row-2">
+            <button class="btn btn-soft" id="btn-new-folder">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder-plus" /></svg>
+              <span>Folder</span>
+            </button>
+            <button class="btn btn-soft" id="btn-new-file">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file-plus" /></svg>
+              <span>Text file</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <p class="nav-title">Location</p>
+          <button class="nav-item" id="nav-root">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cloud" /></svg>
+            <span id="nav-root-label">Drive</span>
+          </button>
+          <button class="nav-item" id="nav-up">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up" /></svg>
+            <span>Up one level</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="who">
+            <span class="avatar" id="user-avatar">·</span>
+            <div class="who-text">
+              <strong id="user-name">—</strong>
+              <span id="user-server" class="truncate">—</span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-block" id="btn-logout">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-logout" /></svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="ghost-icon menu-btn" id="btn-menu" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu" /></svg>
+          </button>
+
+          <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+
+          <div class="topbar-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search" /></svg>
+              <input id="search" type="search" placeholder="Filter this folder" autocomplete="off" spellcheck="false" />
+            </label>
+            <button class="ghost-icon" id="btn-refresh" aria-label="Refresh">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refresh" /></svg>
+            </button>
+            <div class="seg" role="group" aria-label="View mode">
+              <button class="seg-btn" data-view="list" aria-label="List view">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list" /></svg>
+              </button>
+              <button class="seg-btn" data-view="grid" aria-label="Grid view">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid" /></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="content" id="dropzone">
+          <div class="content-head">
+            <div class="content-title">
+              <h2 id="folder-title">Drive</h2>
+              <p id="folder-meta" class="muted">—</p>
+            </div>
+            <div class="content-tools">
+              <button class="btn btn-ghost btn-sm" id="btn-sort">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sort" /></svg>
+                <span id="sort-label">Name A–Z</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="list-header" id="list-header">
+            <span>Name</span>
+            <span class="col-size">Size</span>
+            <span class="col-date">Modified</span>
+            <span aria-hidden="true"></span>
+          </div>
+
+          <div id="filelist" class="filelist" role="list"></div>
+
+          <div id="empty" class="empty" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-inbox" /></svg>
+            <h3>Nothing here yet</h3>
+            <p>Drop files anywhere on this page, or create a folder to get started.</p>
+          </div>
+
+          <div id="loading" class="skeletons" hidden>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span id="status-count">—</span>
+          <span class="dot-sep">·</span>
+          <span id="status-path" class="truncate">/</span>
+          <span class="grow"></span>
+          <span id="status-time"></span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <div class="drop-inner">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload" /></svg>
+        <p>Drop to upload</p>
+      </div>
+    </div>
+
+    <div id="modal" class="modal" hidden>
+      <div class="modal-backdrop" data-close="1"></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-head">
+          <h2 id="modal-title">Title</h2>
+          <button class="ghost-icon" id="modal-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </header>
+        <div class="modal-body" id="modal-body"></div>
+        <footer class="modal-foot" id="modal-foot"></footer>
+      </div>
+    </div>
+
+    <div id="menu" class="menu" hidden role="menu"></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <input type="file" id="file-input" multiple hidden />
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
