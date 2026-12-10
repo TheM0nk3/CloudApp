@@ -64,6 +64,12 @@ export const config = {
   logTimeZone: String(process.env.LOG_TIMEZONE || '').trim(),
   // Also echo each log line to the terminal.
   logToConsole: bool(process.env.LOG_TO_CONSOLE, false),
+  // Usernames allowed to open the activity log in the web app (comma separated).
+  // Empty = nobody can read it in the browser (the file on the server still works).
+  logViewers: String(process.env.LOG_VIEWERS || '')
+    .split(',')
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean),
 };
 
 export const generatedSecret = !config.sessionSecret;

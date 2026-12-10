@@ -70,4 +70,60 @@ export function logActivity(user, action) {
   });
 }
 
-export const __test = { formatTime, ordinal };
+/** May this (already signed-in) user read the activity log in the browser? */
+export const canViewLog = (username) => config.logViewers.includes(String(username ?? '').trim().toLowerCase());
+
+// Only the newest part of a very large log is read, so the page stays fast.
+const MAX_READ_BYTES = 4 * 1024 * 1024;
+
+const LINE = /^(.*?); (.*) at (\d{1,2}:\d{2} [ap]m \d{1,2}(?:st|nd|rd|th) of [A-Za-z]+ \d{4})$/;
+
+function parseLine(line) {
+  const match = LINE.exec(line);
+  return match ? { user: match[1], action: match[2], time: match[3] } : { user: '', action: line, time: '' };
+}
+
+/**
+ * Newest-first page of the log, optionally filtered. Every search word has to
+ * appear somewhere in the line (user, action, file name or date).
+ */
+export async function readActivity({ limit = 100, offset = 0, query = '' } = {}) {
+  let text = '';
+  let truncated = false;
+  try {
+    const handle = await fs.promises.open(logFile, 'r');
+    try {
+      const { size } = await handle.stat();
+      const start = Math.max(0, size - MAX_READ_BYTES);
+      const buffer = Buffer.alloc(size - start);
+      await handle.read(buffer, 0, buffer.length, start);
+      text = buffer.toString('utf8');
+      truncated = start > 0;
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    if (error.code === 'ENOENT') return { entries: [], total: 0, truncated: false };
+    throw error;
+  }
+
+  let lines = text.split('\n').filter(Boolean);
+  if (truncated) lines.shift(); // the first line is probably cut in half
+  lines.reverse();
+
+  const terms = String(query).toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length) {
+    lines = lines.filter((line) => {
+      const lower = line.toLowerCase();
+      return terms.every((term) => lower.includes(term));
+    });
+  }
+
+  return {
+    entries: lines.slice(offset, offset + limit).map(parseLine),
+    total: lines.length,
+    truncated,
+  };
+}
+
+export const __test = { formatTime, ordinal, parseLine };

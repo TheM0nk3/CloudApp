@@ -1476,3 +1476,90 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------ activity log */
+.log-search {
+  margin-bottom: 8px;
+}
+
+.log-count {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.log-list:empty {
+  display: none;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 210px) minmax(80px, 130px) 1fr;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.log-row:last-child {
+  border-bottom: 0;
+}
+
+.log-row:hover {
+  background: var(--panel-2);
+}
+
+.log-time {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.log-user {
+  color: var(--purple-3);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.log-action {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.log-row.is-danger .log-action {
+  color: var(--danger);
+}
+
+.log-row.is-bad {
+  background: var(--danger-soft);
+}
+
+.log-row.is-bad .log-action {
+  color: var(--danger);
+}
+
+@media (max-width: 620px) {
+  .log-row {
+    grid-template-columns: 1fr auto;
+  }
+  .log-time {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .log-user {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .log-action {
+    grid-column: 1 / -1;
+  }
+}

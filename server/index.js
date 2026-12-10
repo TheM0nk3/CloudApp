@@ -6,7 +6,7 @@ import express from 'express';
 
 import { config } from './config.js';
 import * as dav from './dav.js';
-import { logActivity, q, shown } from './audit.js';
+import { canViewLog, logActivity, q, readActivity, shown } from './audit.js';
 import {
   AttemptLimiter,
   HttpError,
@@ -93,6 +93,7 @@ const publicSession = (session) => ({
   username: session.username,
   root: session.root,
   server: session.server,
+  canViewLog: canViewLog(session.username),
   expiresAt: new Date(session.expiresAt).toISOString(),
 });
 
@@ -339,6 +340,22 @@ app.delete(
       `deleted ${q(segments[segments.length - 1])} from ${shown(segments.slice(0, -1))}`
     );
     res.json({ ok: true });
+  })
+);
+
+// ------------------------------------------------------------ activity log --
+app.get(
+  '/api/log',
+  auth,
+  asyncRoute(async (req, res) => {
+    if (!canViewLog(req.session.username)) {
+      throw new HttpError(403, 'You do not have access to the activity log.');
+    }
+    const limit = Math.min(500, Math.max(1, Number.parseInt(req.query.limit, 10) || 100));
+    const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+    const query = typeof req.query.q === 'string' ? req.query.q.slice(0, 200) : '';
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(await readActivity({ limit, offset, query }));
   })
 );
 

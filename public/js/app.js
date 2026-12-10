@@ -135,6 +135,7 @@ const el = {
   navRoot: $('#nav-root'),
   navRootLabel: $('#nav-root-label'),
   navUp: $('#nav-up'),
+  navLog: $('#nav-log'),
   logout: $('#btn-logout'),
 
   userName: $('#user-name'),
@@ -795,6 +796,100 @@ async function editFile(item) {
   }
 }
 
+// ------------------------------------------------------------ activity log ---
+function openLog() {
+  const PAGE = 100;
+  let query = '';
+  let offset = 0;
+  let busy = false;
+  let closed = false;
+  let timer = null;
+
+  const modal = openModal({
+    title: 'Activity log',
+    wide: true,
+    body: `
+      <div class="field log-search"><input id="log-search" type="search" placeholder="Search by user, action, file or date" autocomplete="off" spellcheck="false" /></div>
+      <p id="log-count" class="muted log-count"></p>
+      <div id="log-list" class="log-list"></div>
+      <div id="log-empty" class="picker-empty" hidden></div>`,
+    footer: `<button class="btn btn-ghost" data-close="1">Close</button><button class="btn btn-soft" data-action="refresh">${icon(
+      'refresh'
+    )} Refresh</button><button class="btn btn-primary" data-action="more" hidden>Load more</button>`,
+    actions: {
+      refresh: () => load(true),
+      more: () => load(false),
+    },
+    onClose: () => {
+      closed = true;
+      clearTimeout(timer);
+    },
+  });
+
+  const search = $('#log-search', modal.body);
+  const list = $('#log-list', modal.body);
+  const count = $('#log-count', modal.body);
+  const empty = $('#log-empty', modal.body);
+  const more = $('[data-action="more"]', modal.foot);
+
+  const rowHtml = (entry) => {
+    const text = entry.action.toLowerCase();
+    const tone = text.startsWith('failed') ? ' is-bad' : text.startsWith('deleted') ? ' is-danger' : '';
+    return `<div class="log-row${tone}">
+      <span class="log-time">${esc(entry.time || '—')}</span>
+      <strong class="log-user">${esc(entry.user || '—')}</strong>
+      <span class="log-action">${esc(entry.action)}</span>
+    </div>`;
+  };
+
+  async function load(reset) {
+    if (busy || closed) return;
+    busy = true;
+    if (reset) offset = 0;
+    try {
+      const data = await api.log({ limit: PAGE, offset, q: query });
+      if (closed) return;
+      const html = data.entries.map(rowHtml).join('');
+      if (reset) list.innerHTML = html;
+      else list.insertAdjacentHTML('beforeend', html);
+      offset += data.entries.length;
+
+      const shownCount = Math.min(offset, data.total);
+      count.textContent = data.total
+        ? `Showing ${shownCount} of ${data.total} newest first${data.truncated ? ' (older entries are only in the file on the server)' : ''}`
+        : '';
+      empty.hidden = offset > 0;
+      empty.textContent = query.trim() ? 'No entries match that search.' : 'Nothing has been logged yet.';
+      more.hidden = offset >= data.total;
+    } catch (error) {
+      if (!closed) handleError(error);
+    } finally {
+      busy = false;
+    }
+  }
+
+  search.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      query = search.value;
+      load(true);
+    }, 300);
+  });
+  search.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    clearTimeout(timer);
+    query = search.value;
+    load(true);
+  });
+
+  load(true);
+}
+
+el.navLog.addEventListener('click', () => {
+  setSidebar(false);
+  openLog();
+});
+
 // --------------------------------------------------------------- uploads ---
 const uploadQueue = [];
 
@@ -868,6 +963,7 @@ function signedOut(message) {
   state.segments = [];
   state.path = '';
   el.filelist.innerHTML = '';
+  el.navLog.hidden = true;
   el.appView.hidden = true;
   el.loginView.hidden = false;
   el.loginPassword.value = '';
@@ -881,6 +977,7 @@ function boot(session) {
   state.username = session.username;
   state.server = session.server;
   state.root = session.root || '';
+  el.navLog.hidden = !session.canViewLog;
   el.loginView.hidden = true;
   el.appView.hidden = false;
 

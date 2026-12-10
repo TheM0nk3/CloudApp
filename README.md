@@ -61,6 +61,7 @@ All settings live in `.env` (see `.env.example`):
 | `LOG_FILE` | `logs/activity.log` | Where the activity log is written (see below). |
 | `LOG_TIMEZONE` | server's own | IANA time zone for log timestamps, e.g. `Europe/Prague`. |
 | `LOG_TO_CONSOLE` | `false` | Also print each log line in the terminal. |
+| `LOG_VIEWERS` | – | Usernames (comma separated) who see the **Activity log** page in the app. Empty = nobody. |
 | `ALLOW_CUSTOM_SERVER` | `false` | Only when `NC_URL` is empty: let the login form supply a server. |
 | `ALLOWED_HOSTS` | – | Comma-separated host allow list for a custom server. |
 
@@ -90,6 +91,10 @@ antonino; deleted "old.txt" from /Work at 11:40 am 21st of December 2026
 Logged: sign-in (and failed sign-in), sign-out, upload / new file, saved edits,
 new folder, rename, move, delete and download. Passwords and file contents are
 never written to the log. Opening a file to look at it is not logged.
+
+Users listed in `LOG_VIEWERS` get an **Activity log** button in the sidebar: newest
+first, searchable by user, action, file name or date. Everyone else never sees it, and
+the server refuses the request if they try.
 
 ## Security model
 

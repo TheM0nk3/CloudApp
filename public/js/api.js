@@ -81,6 +81,9 @@ export const api = {
       body: text,
     }),
 
+  log: ({ limit = 100, offset = 0, q = '' } = {}) =>
+    request(`/api/log?limit=${limit}&offset=${offset}&q=${encodeURIComponent(q)}`),
+
   downloadUrl: (path) => `/api/file?path=${encodeURIComponent(path)}&download=1`,
   previewUrl: (path) => `/api/file?path=${encodeURIComponent(path)}`,
 
