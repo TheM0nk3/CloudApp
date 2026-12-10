@@ -6,6 +6,7 @@ import express from 'express';
 
 import { config } from './config.js';
 import * as dav from './dav.js';
+import { logActivity, q, shown } from './audit.js';
 import {
   AttemptLimiter,
   HttpError,
@@ -140,10 +141,16 @@ app.post(
     }
 
     const cleanUsername = username.trim();
-    await dav.probe({ server: baseUrl, root: config.root, username: cleanUsername, password });
+    try {
+      await dav.probe({ server: baseUrl, root: config.root, username: cleanUsername, password });
+    } catch (error) {
+      logActivity(cleanUsername, `failed to sign in (${error?.message || 'unknown error'})`);
+      throw error;
+    }
 
     loginLimiter.reset(ip);
     const created = createSession({ server: baseUrl, root: config.root, username: cleanUsername, password });
+    logActivity(cleanUsername, 'signed in');
     res.setHeader('Set-Cookie', sessionCookie(created.token));
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ...publicSession(getSession(created.token)), lockedServer: config.ncUrl || '' });
@@ -151,6 +158,8 @@ app.post(
 );
 
 app.post('/api/logout', (req, res) => {
+  const session = getSession(readCookie(req));
+  if (session) logActivity(session.username, 'signed out');
   destroySession(readCookie(req));
   res.setHeader('Set-Cookie', clearCookie());
   res.json({ ok: true });
@@ -196,8 +205,18 @@ app.get(
 
     res.setHeader('Content-Type', inline ? upstreamType : 'application/octet-stream');
     res.setHeader('Content-Disposition', contentDisposition(filename, inline));
+    // Node's fetch transparently un-gzips the body. If Nextcloud compressed it,
+    // its Content-Length describes the *compressed* size, so forwarding it makes
+    // the browser cut the file off after that many bytes. Only trust the length
+    // when the body was not compressed; otherwise let Express stream it chunked.
     const length = upstream.headers.get('content-length');
-    if (length) res.setHeader('Content-Length', length);
+    const encoding = upstream.headers.get('content-encoding');
+    if (length && (!encoding || encoding.toLowerCase() === 'identity')) {
+      res.setHeader('Content-Length', length);
+    }
+    if (wantsDownload) {
+      logActivity(req.session.username, `downloaded ${q(filename)} from ${shown(segments.slice(0, -1))}`);
+    }
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
 
@@ -223,7 +242,8 @@ app.put(
     }
 
     const overwrite = req.query.overwrite === '1';
-    if (!overwrite && (await dav.exists(req.session, segments))) {
+    const alreadyExisted = await dav.exists(req.session, segments);
+    if (!overwrite && alreadyExisted) {
       throw new HttpError(409, 'A file with that name already exists.');
     }
 
@@ -243,6 +263,14 @@ app.put(
     req.pipe(limiter);
 
     await dav.upload(req.session, segments, limiter, req.headers['content-type'] || 'application/octet-stream');
+    const fileName = segments[segments.length - 1];
+    const folder = shown(segments.slice(0, -1));
+    logActivity(
+      req.session.username,
+      alreadyExisted
+        ? `saved changes to ${q(fileName)} in ${folder}`
+        : `added the file ${q(fileName)} to ${folder}`
+    );
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, path: segments.join('/'), bytes: received });
   })
@@ -255,6 +283,7 @@ app.post(
     const parent = parsePath(req.body?.path);
     const name = parseName(req.body?.name);
     await dav.mkdir(req.session, [...parent, name]);
+    logActivity(req.session.username, `created the folder ${q(name)} in ${shown(parent)}`);
     res.json({ ok: true, path: [...parent, name].join('/') });
   })
 );
@@ -269,6 +298,10 @@ app.post(
     const target = [...from.slice(0, -1), name];
     if (target.join('/') === from.join('/')) return res.json({ ok: true, path: from.join('/') });
     await dav.move(req.session, from, target);
+    logActivity(
+      req.session.username,
+      `renamed ${q(from[from.length - 1])} to ${q(name)} in ${shown(from.slice(0, -1))}`
+    );
     res.json({ ok: true, path: target.join('/') });
   })
 );
@@ -286,6 +319,10 @@ app.post(
     }
     const target = [...toDir, from[from.length - 1]];
     await dav.move(req.session, from, target);
+    logActivity(
+      req.session.username,
+      `changed the location of ${q(from[from.length - 1])} from ${shown(from.slice(0, -1))} into ${shown(toDir)}`
+    );
     res.json({ ok: true, path: target.join('/') });
   })
 );
@@ -297,6 +334,10 @@ app.delete(
     const segments = parsePath(req.query.path);
     if (!segments.length) throw new HttpError(400, 'The root folder cannot be deleted.');
     await dav.remove(req.session, segments);
+    logActivity(
+      req.session.username,
+      `deleted ${q(segments[segments.length - 1])} from ${shown(segments.slice(0, -1))}`
+    );
     res.json({ ok: true });
   })
 );

@@ -57,6 +57,13 @@ export const config = {
 
   loginMaxAttempts: num(process.env.LOGIN_MAX_ATTEMPTS, 8),
   loginWindowMs: num(process.env.LOGIN_WINDOW_MINUTES, 10) * 60 * 1000,
+
+  // Activity log (who did what, when). Append-only text file on the server.
+  logFile: process.env.LOG_FILE || 'logs/activity.log',
+  // IANA time zone used for the timestamps, e.g. Europe/Prague. Empty = server's own.
+  logTimeZone: String(process.env.LOG_TIMEZONE || '').trim(),
+  // Also echo each log line to the terminal.
+  logToConsole: bool(process.env.LOG_TO_CONSOLE, false),
 };
 
 export const generatedSecret = !config.sessionSecret;

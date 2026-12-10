@@ -19,6 +19,32 @@ const extensionOf = (name) => {
   return index > 0 ? name.slice(index + 1).toLowerCase() : '';
 };
 
+/**
+ * Check the name typed for a new text file.
+ *  - no extension ("notes")        -> ".txt" is added for you
+ *  - a text extension ("a.md")     -> kept as typed
+ *  - anything else ("a.exe")       -> rejected
+ * Returns { name } on success or { error } when the name can't be used.
+ */
+function checkNewTextName(raw) {
+  let name = raw.trim().replace(/\.+$/, ''); // "notes." -> "notes"
+  if (!name) return { error: 'Enter a file name.' };
+  if (/[\\/]/.test(name)) return { error: 'Names cannot contain slashes.' };
+  if (name === '.' || name === '..') return { error: 'That name is not allowed.' };
+
+  // Dotfiles such as ".env" have no "extension" in the usual sense: judge the part after the dot.
+  const ext = name.startsWith('.') && name.indexOf('.', 1) === -1 ? name.slice(1).toLowerCase() : extensionOf(name);
+
+  if (!ext) {
+    name = `${name}.txt`;
+    return { name, added: true };
+  }
+  if (!TEXT_EXTENSIONS.has(ext)) {
+    return { error: `“.${ext}” isn’t a text file type. Use .txt, .md, .json, .csv, … or leave the extension off.` };
+  }
+  return { name };
+}
+
 function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
   if (bytes < 1024) return `${bytes} B`;
@@ -522,9 +548,14 @@ el.newFileBtn.addEventListener('click', () => {
     actions: {
       save: async (button) => {
         const nameInput = $('#new-file-name');
-        const name = nameInput.value.trim();
-        if (!name) return nameInput.focus();
-        if (name.includes('/')) return toast('Names cannot contain slashes.', 'error');
+        const checked = checkNewTextName(nameInput.value);
+        if (checked.error) {
+          toast(checked.error, 'error');
+          return nameInput.focus();
+        }
+        const name = checked.name;
+        nameInput.value = name;
+        if (checked.added) toast(`No extension given, so I saved it as “${name}”.`, 'info');
         const target = state.path ? `${state.path}/${name}` : name;
         button.disabled = true;
         try {

@@ -58,6 +58,9 @@ All settings live in `.env` (see `.env.example`):
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Where the app listens. |
 | `MAX_UPLOAD_MB` | `256` | Per-file upload limit. |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `8` / `10` | Login throttling per IP. |
+| `LOG_FILE` | `logs/activity.log` | Where the activity log is written (see below). |
+| `LOG_TIMEZONE` | server's own | IANA time zone for log timestamps, e.g. `Europe/Prague`. |
+| `LOG_TO_CONSOLE` | `false` | Also print each log line in the terminal. |
 | `ALLOW_CUSTOM_SERVER` | `false` | Only when `NC_URL` is empty: let the login form supply a server. |
 | `ALLOWED_HOSTS` | – | Comma-separated host allow list for a custom server. |
 
@@ -69,6 +72,24 @@ refused with a configuration message.
 ```bash
 NODE_EXTRA_CA_CERTS=/path/to/your-ca.pem npm start
 ```
+
+## Activity log
+
+Every action is appended to `logs/activity.log` (one line each) as
+`user; what they did at <time> <date>`:
+
+```
+antonino; signed in at 11:02 am 21st of December 2026
+antonino; changed the location of "report.pdf" from /Work into /Archive at 11:30 am 21st of December 2026
+antonino; renamed "notes.txt" to "ideas.txt" in /Work at 11:31 am 21st of December 2026
+antonino; added the file "todo.md" to /Work at 11:32 am 21st of December 2026
+antonino; saved changes to "todo.md" in /Work at 11:35 am 21st of December 2026
+antonino; deleted "old.txt" from /Work at 11:40 am 21st of December 2026
+```
+
+Logged: sign-in (and failed sign-in), sign-out, upload / new file, saved edits,
+new folder, rename, move, delete and download. Passwords and file contents are
+never written to the log. Opening a file to look at it is not logged.
 
 ## Security model
 
