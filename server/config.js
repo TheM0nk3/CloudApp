@@ -53,7 +53,7 @@ export const config = {
   sessionTtlMs: num(process.env.SESSION_TTL_HOURS, 12) * 60 * 60 * 1000,
   secureCookies: bool(process.env.SECURE_COOKIES, false),
 
-  maxUploadBytes: num(process.env.MAX_UPLOAD_MB, 256) * 1024 * 1024,
+  maxUploadBytes: num(process.env.MAX_UPLOAD_MB, 2048) * 1024 * 1024,
 
   loginMaxAttempts: num(process.env.LOGIN_MAX_ATTEMPTS, 8),
   loginWindowMs: num(process.env.LOGIN_WINDOW_MINUTES, 10) * 60 * 1000,

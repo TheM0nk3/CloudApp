@@ -260,12 +260,30 @@ app.put(
       },
     });
 
-    req.on('aborted', () => limiter.destroy(new Error('Client aborted the upload.')));
+    // Remember if the browser (not Nextcloud) was the one that went away.
+    let clientDropped = false;
+    const onDrop = () => {
+      if (req.complete) return;
+      clientDropped = true;
+      limiter.destroy(new Error('Client aborted the upload.'));
+    };
+    req.on('aborted', onDrop);
+    req.on('close', onDrop);
     req.pipe(limiter);
 
-    await dav.upload(req.session, segments, limiter, req.headers['content-type'] || 'application/octet-stream');
     const fileName = segments[segments.length - 1];
     const folder = shown(segments.slice(0, -1));
+    try {
+      await dav.upload(req.session, segments, limiter, req.headers['content-type'] || 'application/octet-stream');
+    } catch (error) {
+      // Write the real reason into the activity log: the browser only ever sees "interrupted".
+      const reason = clientDropped
+        ? 'the connection from the browser dropped'
+        : error?.message || 'unknown error';
+      const megabytes = (received / (1024 * 1024)).toFixed(1);
+      logActivity(req.session.username, `failed to upload ${q(fileName)} to ${folder} after ${megabytes} MB (${reason})`);
+      throw error;
+    }
     logActivity(
       req.session.username,
       alreadyExisted
@@ -406,6 +424,10 @@ const server = app.listen(config.port, config.host, () => {
   console.log(`[vaultdav] listening on http://${config.host}:${config.port}`);
   console.log(`[vaultdav] server: ${config.ncUrl || '(set at login)'}  root: /${config.root || ''}`);
 });
+
+// Node closes any request that takes longer than 5 minutes to arrive. A large
+// file on a slow link needs longer than that, so allow 2 hours.
+server.requestTimeout = 2 * 60 * 60 * 1000;
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {

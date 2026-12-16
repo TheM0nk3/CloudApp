@@ -56,7 +56,7 @@ All settings live in `.env` (see `.env.example`):
 | `SESSION_TTL_HOURS` | `12` | How long a sign-in lasts. |
 | `SECURE_COOKIES` | `false` | Set to `true` behind HTTPS (Secure cookie + HSTS). |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` | Where the app listens. |
-| `MAX_UPLOAD_MB` | `256` | Per-file upload limit. |
+| `MAX_UPLOAD_MB` | `2048` | Per-file upload limit. |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `8` / `10` | Login throttling per IP. |
 | `LOG_FILE` | `logs/activity.log` | Where the activity log is written (see below). |
 | `LOG_TIMEZONE` | server's own | IANA time zone for log timestamps, e.g. `Europe/Prague`. |

@@ -22,6 +22,7 @@ const parser = new XMLParser({
 
 const MAX_LISTING_BYTES = 8 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 export class DavError extends Error {
   constructor(status, message) {
@@ -239,7 +240,8 @@ export async function download(session, segments) {
 export async function upload(session, segments, body, contentType) {
   const headers = {};
   if (contentType) headers['Content-Type'] = contentType;
-  const response = await davRequest(session, 'PUT', segments, { headers, body, timeout: 300_000 });
+  // The timer covers the whole transfer, so it has to allow for a big file on a slow link.
+  const response = await davRequest(session, 'PUT', segments, { headers, body, timeout: UPLOAD_TIMEOUT_MS });
   if (response.status === 201 || response.status === 204 || response.status === 200) {
     try {
       await response.arrayBuffer();
